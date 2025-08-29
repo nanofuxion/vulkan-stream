@@ -18,11 +18,12 @@ public class VulkanStreamLib {
     public static native long nativeInit();
 
     /**
-     * Starts the server on the specified port.
+     * Starts the server on the specified address and port.
      * @param serverPtr The pointer to the native server instance.
+     * @param address The IP address to listen on.
      * @param port The port number to listen on.
      */
-    public static native void nativeStart(long serverPtr, int port);
+    public static native void nativeStart(long serverPtr, String address, int port);
 
     /**
      * Stops the server.

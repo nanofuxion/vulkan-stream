@@ -18,8 +18,8 @@ public:
     VulkanStreamServer();
     ~VulkanStreamServer();
 
-    // Starts the server, which will begin listening for client connections on the specified port.
-    bool start(int port);
+    // Starts the server, which will begin listening for client connections on the specified address and port.
+    bool start(const char* address, int port);
 
     // Stops the server, closes all connections, and cleans up resources.
     void stop();

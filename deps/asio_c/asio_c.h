@@ -14,7 +14,7 @@ typedef struct AsioConn AsioConn;
 extern "C" {
 #endif
 
-AsioServer* asio_server_init(int port);
+AsioServer* asio_server_init(const char* address, int port);
 void asio_close_server(AsioServer* server);
 AsioConn* asio_server_accept(AsioServer* server);
 void asio_close_conn(AsioConn* conn);

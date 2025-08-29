@@ -15,10 +15,12 @@ Java_com_example_vulkanstream_VulkanStreamLib_nativeInit(JNIEnv* env, jclass cla
 }
 
 JNIEXPORT void JNICALL
-Java_com_example_vulkanstream_VulkanStreamLib_nativeStart(JNIEnv* env, jclass clazz, jlong server_ptr, jint port) {
+Java_com_example_vulkanstream_VulkanStreamLib_nativeStart(JNIEnv* env, jclass clazz, jlong server_ptr, jstring address, jint port) {
     VulkanStreamServer* server = reinterpret_cast<VulkanStreamServer*>(server_ptr);
     if (server) {
-        server->start(port);
+        const char* addressStr = env->GetStringUTFChars(address, nullptr);
+        server->start(addressStr, port);
+        env->ReleaseStringUTFChars(address, addressStr);
     }
 }
 

@@ -1,8 +1,13 @@
 #include "asio_c.h"
 #include <stdlib.h>
 
+#include <stdio.h>
+
 // Dummy implementations
-AsioServer* asio_server_init(int port) { return (AsioServer*)malloc(1); }
+AsioServer* asio_server_init(const char* address, int port) {
+    printf("DUMMY ASIO: Initializing server at %s:%d\n", address, port);
+    return (AsioServer*)malloc(1);
+}
 void asio_close_server(AsioServer* server) { free(server); }
 AsioConn* asio_server_accept(AsioServer* server) { return NULL; } // Return NULL to avoid infinite loop in test
 void asio_close_conn(AsioConn* conn) { free(conn); }

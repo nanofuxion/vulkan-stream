@@ -43,17 +43,17 @@ ANativeWindow* VulkanStreamServer::getNativeWindow() {
     return s_nativeWindow;
 }
 
-bool VulkanStreamServer::start(int port) {
+bool VulkanStreamServer::start(const char* address, int port) {
     if (m_running) return true;
     m_port = port;
-    m_server = asio_server_init(m_port);
+    m_server = asio_server_init(address, m_port);
     if (!m_server) {
-        debug_printf("Error: Failed to initialize server on port %d\n", m_port);
+        debug_printf("Error: Failed to initialize server at %s:%d\n", address, m_port);
         return false;
     }
     m_running = true;
     m_acceptThread = std::thread(&VulkanStreamServer::acceptLoop, this);
-    debug_printf("Server started on port %d\n", m_port);
+    debug_printf("Server started at %s:%d\n", address, m_port);
     return true;
 }
 

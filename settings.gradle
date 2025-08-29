@@ -13,4 +13,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "VulkanStream"
-include ':android_lib'
+include ':android_lib', ':app'
