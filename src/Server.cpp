@@ -72,65 +72,10 @@ Sync parseSync(std::string_view& line, Sync& sync){
 	return sync;
 }
 
-#ifndef CLIENT
-    void handleConnection(AsioConn* conn){
-        //Will only be called by the server
-
-	auto& curr=currStruct();
-        curr.conn=conn;
-        
-        while(true){
-            try{
-	    std::string_view line;
-	    readFromConn(line);
-		
-	    MsgHeader header;
-	    glz::read<glz::opts{.error_on_unknown_keys=false}>(header,line);
-            
-            if (curr.uuid==-1){
-                curr.uuid=header.uuid;
-            }
-            
-	    auto stream_type = static_cast<StreamType>(header.stream_type);
-            if (stream_type == SYNC){
-	    	auto json=parseJSON(line);
-                handle_sync_init(json);
-            }else if (stream_type == CMD_BUFFER_BATCH){
-	    	auto batch = parseJSON(line);
-	    	for (auto& cmd: batch["cmds"].get_array()){
-			auto& json = cmd.get_object();
-			json["batched"] = true;
-			handle_command(json);
-		}
-		boost::json::object json;
-		json["stream_type"] = CMD_BUFFER_BATCH;
-		writeToConn(json);
-	    }else{
-	    	auto json=parseJSON(line);
-                handle_command(json);
-            }
-            
-            }
-            catch (const RWError& e){
-                deleteCurrStruct();
-                break;
-            }
-            
-        }
-    }
-    
-    void startServer(){
-	auto server=asio_server_init(0);       
-        for (;;){
-            auto conn=asio_server_accept(server);
-
-            std::thread(handleConnection, conn).detach();
-        }
-
-	asio_close(server);
-    }
-    
-#endif
+// The server-side logic, including handleConnection and startServer,
+// has been moved to the VulkanStreamServer class in the android_lib.
+// This file now only contains the client-side and shared utility functions
+// for reading and writing to the connection.
 //TODO: Write a function that uses a function (std::string_view)
 boost::json::object readFromConn(){
     std::string_view line;

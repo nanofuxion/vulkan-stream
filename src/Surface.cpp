@@ -116,6 +116,16 @@ void registerSurface(VkSurfaceKHR pSurface, std::any info, SurfaceType type){
             break;
             }
         #endif
+
+        #ifdef VK_USE_PLATFORM_ANDROID_KHR
+        case Android:
+            {
+            debug_printf("Registering Android surface.\n");
+            auto android_info = std::any_cast<const VkAndroidSurfaceCreateInfoKHR*>(info);
+            surface_info.info = AndroidSurfaceInfo{.window = android_info->window};
+            break;
+            }
+        #endif
         default:
             return;
     }
@@ -547,6 +557,32 @@ void HandleSwapchainQueue(VkSwapchainKHR swapchain){
                 
                 // Flush and free resources
                 xcb_flush(connection);
+                break;
+            }
+            #endif
+
+            #ifdef VK_USE_PLATFORM_ANDROID_KHR
+            case Android:
+            {
+                debug_printf("Displaying with ANativeWindow\n");
+                auto info = std::any_cast<AndroidSurfaceInfo>(surface_info.info);
+                if (!info.window) break;
+
+                ANativeWindow_setBuffersGeometry(info.window, extent.width, extent.height, AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM);
+
+                ANativeWindow_Buffer buffer;
+                if (ANativeWindow_lock(info.window, &buffer, NULL) == 0) {
+                    uint8_t* dst = (uint8_t*)buffer.bits;
+                    uint8_t* src = (uint8_t*)data;
+                    uint32_t dst_stride = buffer.stride * 4; // stride is in pixels
+                    uint32_t src_stride = extent.width * 4; // assuming 4 bytes per pixel
+
+                    // Copy row by row
+                    for (uint32_t y = 0; y < extent.height; ++y) {
+                        memcpy(dst + y * dst_stride, src + y * src_stride, src_stride);
+                    }
+                    ANativeWindow_unlockAndPost(info.window);
+                }
                 break;
             }
             #endif

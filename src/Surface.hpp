@@ -6,7 +6,7 @@
 #include <shared_mutex>
 #include <debug.hpp>
 
-enum SurfaceType {Xlib, Xcb};
+enum SurfaceType {Xlib, Xcb, Android};
 
 //Automate generation of this file
 #ifdef VK_USE_PLATFORM_XLIB_KHR
@@ -26,6 +26,13 @@ typedef struct {
     xcb_gcontext_t gc;
     uint8_t depth;
 } XcbSurfaceInfo;
+#endif
+
+#ifdef VK_USE_PLATFORM_ANDROID_KHR
+#include <vulkan/vulkan_android.h>
+typedef struct {
+    ANativeWindow* window;
+} AndroidSurfaceInfo;
 #endif
 
 typedef struct {

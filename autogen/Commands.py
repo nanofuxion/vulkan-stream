@@ -49,6 +49,7 @@ void saveDeviceInfo(VkDevice device, VkPhysicalDevice physical_device){
 }
 
 #include <Surface.hpp>
+#include "VulkanStreamServer.hpp"
 
 typedef std::shared_mutex Lock;
 
@@ -300,6 +301,10 @@ for name, command in parsed.items():
         pCreateInfo->ppEnabledExtensionNames=extensions_list;
         pCreateInfo->enabledExtensionCount=extensions_length;            
         """)
+    elif name=="vkCreateAndroidSurfaceKHR":
+        write("""
+        pCreateInfo->window = VulkanStreamServer::getNativeWindow();
+        """)
     elif name=="vkCreateDescriptorSetLayout":
         write("""
             #ifdef VK_USE_PLATFORM_METAL_EXT
@@ -469,7 +474,7 @@ for name, command in parsed.items():
     elif memory_map_lock==2:
         write("MemoryMapLock.lock_shared();")
         
-    wsi_match=re.match(r"^vkCreate(Xlib|Xcb)SurfaceKHR$",name)
+    wsi_match=re.match(r"^vkCreate(Xlib|Xcb|Android)SurfaceKHR$",name)
     if wsi_match is not None:
         write("""
         auto create_info=VkHeadlessSurfaceCreateInfoEXT{.sType=VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT, .pNext=NULL, .flags=0};

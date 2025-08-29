@@ -1,0 +1,79 @@
+// Top-level build file for the Vulkan Stream Android library.
+
+plugins {
+    id 'com.android.library'
+}
+
+android {
+    namespace 'com.example.vulkanstream'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 26
+        targetSdk 34
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        consumerProguardFiles "consumer-rules.pro"
+
+        externalNativeBuild {
+            cmake {
+                cppFlags '-std=c++20'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+            version "3.22.1"
+        }
+    }
+}
+
+dependencies {
+    // Dependencies will be added here.
+}
+
+// Custom task to run the python script in /parse
+task runParseScript(type: Exec) {
+    workingDir "${project.rootDir}/parse"
+    commandLine 'python3', 'parse.py'
+    // The script needs the path to Vulkan-Headers, which we assume is in a top-level 'deps' dir
+    environment 'VK_HEADER_PATH', "${project.rootDir}/deps/Vulkan-Headers"
+    doFirst {
+        println "--- Running parse.py code generation script ---"
+    }
+}
+
+// Custom task to run all python scripts in /autogen
+task runAutogenScripts {
+    dependsOn runParseScript
+    doFirst {
+        println "--- Running autogen code generation scripts ---"
+        def autogenDir = new File("${project.rootDir}/autogen")
+        autogenDir.eachFile { file ->
+            if (file.name.endsWith('.py')) {
+                exec {
+                    workingDir "${project.rootDir}/autogen"
+                    commandLine 'python3', file.name
+                }
+            }
+        }
+    }
+}
+
+// Ensure that the code generation scripts are run before the native build.
+// We hook into all external native build tasks.
+tasks.withType(com.android.build.gradle.tasks.ExternalNativeBuildTask) {
+    it.dependsOn runAutogenScripts
+}
