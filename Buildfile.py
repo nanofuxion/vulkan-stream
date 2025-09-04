@@ -5,10 +5,7 @@ conn=import_build("../asio_c")
 
 VK_HEADER_FLAGS=os.environ.get("VK_HEADER_FLAGS", "")
 
-if PLATFORM=="darwin":
-    VK_HEADER_FLAGS+=" -DVK_USE_PLATFORM_METAL_EXT"
-else:
-    VK_HEADER_FLAGS+=" -DVK_USE_PLATFORM_XCB_KHR -DVK_USE_PLATFORM_XLIB_KHR"
+VK_HEADER_FLAGS+=" -DVK_USE_PLATFORM_XCB_KHR -DVK_USE_PLATFORM_XLIB_KHR"
 
 os.environ["VK_HEADER_FLAGS"]=VK_HEADER_FLAGS
 
@@ -34,7 +31,7 @@ class main(BuildBase):
 
     OUTPUT_TYPE=LIB if CLIENT else EXE
 
-    RPATH = [VULKAN_SDK+"/macOS/lib"] if ((VULKAN_SDK!=None) and (not CLIENT)) else []
+    RPATH = [VULKAN_SDK+"/lib"] if ((VULKAN_SDK!=None) and (not CLIENT)) else []
 
 class autogen(BuildBase):
 
